@@ -57,7 +57,7 @@ export default function Header({ lang, nav }: Props) {
         className={`absolute inset-0 -z-10 transition duration-300 ${solid ? 'bg-paper/95 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md backdrop-saturate-150' : ''}`}
       />
 
-      <div className="container flex h-18 items-center justify-between gap-4">
+      <div className="container flex h-18 items-center justify-between gap-3 sm:gap-4">
         <Logo onClick={closeMenu} />
 
         <nav aria-label={nav.label} className="hidden lg:block">
@@ -76,7 +76,13 @@ export default function Header({ lang, nav }: Props) {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <LanguageSwitch current={lang} label={nav.language} solid={solid} />
+          {/* Below 360px the logo, switch and menu button don't fit, so the switch moves into the menu. */}
+          <LanguageSwitch
+            current={lang}
+            label={nav.language}
+            solid={solid}
+            className="max-[359px]:hidden"
+          />
           <div className="hidden sm:block">
             <ButtonLink href="#inquiry" size="sm">
               {nav.cta}
@@ -117,6 +123,12 @@ export default function Header({ lang, nav }: Props) {
           <ButtonLink href="#inquiry" onClick={closeMenu} className="w-full">
             {nav.cta}
           </ButtonLink>
+          <LanguageSwitch
+            current={lang}
+            label={nav.language}
+            solid
+            className="mt-6 min-[360px]:hidden"
+          />
         </nav>
       </div>
     </header>

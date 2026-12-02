@@ -7,7 +7,7 @@ export default function About({ dict }: { dict: Dictionary }) {
 
   return (
     <section id="about" aria-labelledby="about-title" className="py-section">
-      <div className="container grid gap-10 md:grid-cols-[1fr_1.05fr] md:items-center md:gap-16">
+      <div className="container grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
         <div>
           <SectionHead eyebrow={about.eyebrow} title={about.title} titleId="about-title" />
           <p className="mt-5 text-lead">{about.text1}</p>

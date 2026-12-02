@@ -66,11 +66,11 @@ export default function Hero({ lang, dict }: Props) {
 
       {/* Key facts card that overlaps the bottom edge of the photo. */}
       <div className="relative z-10 container -mt-18">
-        <ul className="grid grid-cols-2 rounded-[18px] bg-surface p-2 shadow-soft md:grid-cols-4 md:p-3">
+        <ul className="grid grid-cols-2 rounded-[18px] bg-surface p-2 shadow-soft lg:grid-cols-4 lg:p-3">
           {FACTS.map(({ icon: Icon, value, label }) => (
             <li
               key={label}
-              className="flex items-center gap-3.5 border-line p-4 md:not-first:border-l"
+              className="flex items-center gap-3.5 border-line p-4 lg:not-first:border-l"
             >
               <span className="grid size-11 flex-none place-items-center rounded-full bg-accent-soft text-accent-dark">
                 <Icon size={20} aria-hidden="true" />
