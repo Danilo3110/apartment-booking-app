@@ -28,8 +28,12 @@ model Inquiry {
   language       String
   status         InquiryStatus @default(NEW)
   createdAt      DateTime      @default(now())
+  /// HMAC of the sender's IP address, only for limiting inquiries per visitor.
+  /// The address itself is never stored.
+  ipHash         String?
 
   @@index([status, createdAt])
+  @@index([ipHash, createdAt])
 }
 
 // Tables used by Better Auth for the admin sign-in.

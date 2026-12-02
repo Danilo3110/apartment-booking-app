@@ -21,8 +21,9 @@ describe('language redirect', () => {
     expect(redirectsTo('/')).toBe('/en');
   });
 
-  it('keeps the rest of the path', () => {
+  it('keeps the rest of the path, so unknown addresses end on the right 404', () => {
     expect(redirectsTo('/galerija', { 'accept-language': 'sr' })).toBe('/sr/galerija');
+    expect(redirectsTo('/wp-login.php', { 'accept-language': 'en' })).toBe('/en/wp-login.php');
   });
 
   it('leaves pages that already have a language alone', () => {

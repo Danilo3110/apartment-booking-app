@@ -12,6 +12,13 @@ const en: Dictionary = {
 
   skip: 'Skip to content',
 
+  notFound: {
+    title: 'This page does not exist',
+    text: 'The address may be mistyped or the page has moved. Everything about the apartment is on the home page.',
+    home: 'Go to the home page',
+    inquiry: 'Send inquiry',
+  },
+
   nav: {
     label: 'Main navigation',
     about: 'About',
@@ -176,6 +183,8 @@ const en: Dictionary = {
       guests: 'Please choose the number of guests.',
       message: 'The message is too long.',
       failed: 'Sending failed. Please try again or call us.',
+      limited:
+        'You have sent several inquiries in a short time. Please try again in an hour or call us.',
     },
     estimate: {
       title: 'Price estimate',

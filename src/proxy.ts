@@ -36,6 +36,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals, API routes and files with an extension (icon.svg, robots.txt...).
-  matcher: ['/((?!_next|api|.*\\..*).*)'],
+  // Skip Next.js internals, API routes and the files at the root of the site. Everything else,
+  // including addresses like /wp-login.php, gets a language and ends on the website's own 404.
+  matcher: ['/((?!_next|api|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml).*)'],
 };

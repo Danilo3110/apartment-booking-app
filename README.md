@@ -29,6 +29,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
   - picking an arrival date fills in the earliest possible departure
   - accessible errors (`aria-invalid`, `aria-describedby`), and focus moves to the first field that needs fixing
   - typed values are kept if sending fails, and a hidden honeypot field filters out spam bots
+  - at most 5 inquiries per visitor per hour; the IP address is only stored as an HMAC hash, so it can be counted but not read back
 - **Admin panel for the owner** at `/admin`:
   - sign-in with email and password through Better Auth; there's no public sign-up, the owner's account is created by a seed script
   - counts per status and the confirmed revenue at the top, inquiries filterable by status
@@ -40,7 +41,8 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
   - Open Graph and Twitter tags with a share image generated for each language at build time (`next/og`)
   - `sitemap.xml` with both languages, and `robots.txt` that keeps the admin and the API out of search results
   - schema.org `LodgingBusiness` data (address, prices, check-in times, amenities). Guest ratings are left out on purpose, because Google doesn't accept a business rating itself.
-- **Tested:** 31 Vitest tests for the price calculation, the form validation, the Server Action (with a mocked database) and the proxy redirects, and GitHub Actions runs lint, type check, tests and a production build on every push
+- **404 pages in the site's design:** any unknown address under `/sr` or `/en` returns a 404 status with a page in that language. Addresses without a language, like `/wp-login.php`, get one first and end on the same page. The admin has its own "not found" message.
+- **Tested:** 34 Vitest tests for the price calculation, the form validation, the Server Action and its per-visitor limit (with a mocked database) and the proxy redirects, and GitHub Actions runs lint, type check, tests and a production build on every push
 - **Two languages, each with its own URL:** `/sr` and `/en`. Opening `/` redirects to the visitor's language based on the `Accept-Language` header, with Serbian for visitors from the region. Both versions are prerendered to static HTML at build time.
 - **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers and dates are formatted per language (4,9 / 4.9).
 - **Server-first rendering:** page sections are React Server Components. Only the parts that react to the user are Client Components (the header with its mobile menu, the gallery, the inquiry form), and they receive already translated texts as props.
@@ -105,6 +107,7 @@ browser   InquiryForm      validateInquiry()   errors right away, focus on the f
              |  submit
 server    sendInquiry()    validateInquiry()   the same Zod schema, checked again
                            estimateStay()      price recalculated, not taken from the browser
+                           visitorHash()       no more than 5 inquiries per visitor per hour
                            db.inquiry.create() saved with status NEW
              |
 browser   "Thank you, Petar!" or an error message, with the typed values kept
@@ -210,10 +213,13 @@ src/
       layout.tsx       root layout: <html lang>, fonts, one static build per language
       page.tsx         home page: dictionary, metadata (canonical, hreflang, Open Graph), sections
       opengraph-image.tsx   share image, generated once per language
+      not-found.tsx    404 in the visitor's language
+      [...rest]/       catches every unknown address under /sr and /en and shows the 404
     admin/
       layout.tsx       second root layout, English only, not indexed by search engines
       login/           sign-in page
-      (dashboard)/     header with sign-out, inquiry list, inquiry details, loading states
+      (dashboard)/     header with sign-out, inquiry list, inquiry details, loading and
+                       "not found" states
     api/auth/          Better Auth endpoints
     sitemap.ts         /sitemap.xml with both languages
     robots.ts          /robots.txt, keeps /admin and /api out of search results
@@ -221,7 +227,7 @@ src/
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
   components/          page sections (Hero, About, Gallery, Prices, Reviews, Location,
                        Contact, Footer), client parts (Header, GalleryGrid, Lightbox,
-                       InquiryForm), StructuredData (schema.org) and shared pieces
+                       InquiryForm), StructuredData (schema.org), NotFoundMessage and shared pieces
                        (SectionHead, ButtonLink, Stars...)
     admin/             sign-in form, status badge, submit button, shared admin styles
   data/apartment.ts    content that doesn't depend on the language: photos, amenities,
@@ -242,7 +248,8 @@ src/
     stay.ts            dates, nights, seasons and the price estimate
     date.ts            today's season and the current year (cached)
     format.ts          plural forms, prices, ratings and dates per language
-  proxy.ts             redirects / to /sr or /en, sends /admin to sign-in without a session
+  proxy.ts             adds the language to every address (/ -> /sr), sends /admin to sign-in
+                       without a session
   **/*.test.ts         Vitest tests, next to the code they test
 docs/                  screenshots for this README
 ```

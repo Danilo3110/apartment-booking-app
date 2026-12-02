@@ -14,6 +14,13 @@ const sr = {
 
   skip: 'Preskoči na sadržaj',
 
+  notFound: {
+    title: 'Ova stranica ne postoji',
+    text: 'Možda je adresa pogrešno upisana ili je stranica premeštena. Sve o apartmanu je na početnoj strani.',
+    home: 'Na početnu stranu',
+    inquiry: 'Pošalji upit',
+  },
+
   nav: {
     label: 'Glavna navigacija',
     about: 'O apartmanu',
@@ -184,6 +191,8 @@ const sr = {
       guests: 'Izaberite broj gostiju.',
       message: 'Poruka je predugačka.',
       failed: 'Slanje nije uspelo. Pokušajte ponovo ili nas pozovite telefonom.',
+      limited:
+        'Poslali ste više upita za kratko vreme. Pokušajte ponovo za sat vremena ili nas pozovite telefonom.',
     },
     estimate: {
       title: 'Procena cene',

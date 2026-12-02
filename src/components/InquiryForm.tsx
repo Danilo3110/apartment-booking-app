@@ -230,12 +230,12 @@ export default function InquiryForm({ lang, texts, seasonNames }: Props) {
           estimate={estimate}
         />
 
-        {state.status === 'failed' && (
+        {(state.status === 'failed' || state.status === 'limited') && (
           <p
             role="alert"
             className="rounded-xl bg-[#fbe9e4] px-4 py-3 font-semibold text-danger sm:col-span-2"
           >
-            {texts.errors.failed}
+            {texts.errors[state.status]}
           </p>
         )}
 

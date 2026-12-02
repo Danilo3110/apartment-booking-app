@@ -26,6 +26,7 @@ export type InquiryState =
   | { status: 'idle' }
   | { status: 'invalid'; errors: InquiryErrors }
   | { status: 'failed' }
+  | { status: 'limited' }
   | { status: 'sent'; id: number; name: string; email: string };
 
 function inquirySchema(today: string) {
