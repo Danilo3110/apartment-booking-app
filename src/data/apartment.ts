@@ -8,6 +8,20 @@ export function photoUrl(id: string) {
 
 export const HERO_PHOTO = 'photo-1470770841072-f978cf4d019e';
 
+// `name` is a key in dictionary.photos. The grid shows the first VISIBLE_PHOTOS,
+// the rest are only in the lightbox.
+export const PHOTOS = [
+  { id: 'photo-1522708323590-d24dbb6b0267', name: 'living' },
+  { id: 'photo-1505693416388-ac5ce068fe85', name: 'bedroom' },
+  { id: 'photo-1556911220-bff31c812dba', name: 'kitchen' },
+  { id: 'photo-1552321554-5fefe8c9ef14', name: 'bathroom' },
+  { id: 'photo-1506905925346-21bda4d32df4', name: 'view' },
+  { id: 'photo-1441974231531-c6227db76b6e', name: 'forest' },
+  { id: 'photo-1502672260266-1c1ef2d93688', name: 'lounge' },
+] as const;
+
+export const VISIBLE_PHOTOS = 5;
+
 // `label` is a key in dictionary.nav.
 export const NAV_ITEMS = [
   { href: '#about', label: 'about' },

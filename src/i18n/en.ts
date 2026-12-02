@@ -59,6 +59,27 @@ const en: Dictionary = {
     pets: 'Pets welcome',
   },
 
+  gallery: {
+    eyebrow: 'Gallery',
+    title: 'Take a look inside',
+    lead: 'Bright rooms, natural materials and the forest just a few steps away.',
+    open: (name) => `Open photo: ${name}`,
+    more: (count) => `+${count} ${count === 1 ? 'photo' : 'photos'}`,
+    close: 'Close gallery',
+    prev: 'Previous photo',
+    next: 'Next photo',
+  },
+
+  photos: {
+    living: 'Living room',
+    bedroom: 'Bedroom',
+    kitchen: 'Kitchen',
+    bathroom: 'Bathroom',
+    view: 'Mountain view',
+    forest: 'Forest nearby',
+    lounge: 'Reading corner',
+  },
+
   prices: {
     eyebrow: 'Prices',
     title: 'Clear prices, no hidden costs',

@@ -75,4 +75,9 @@
   main:focus {
     outline: none;
   }
+
+  /* The page behind an open lightbox shouldn't scroll. */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
 }

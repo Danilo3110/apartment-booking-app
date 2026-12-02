@@ -61,6 +61,28 @@ const sr = {
     pets: 'Ljubimci dobrodošli',
   },
 
+  gallery: {
+    eyebrow: 'Galerija',
+    title: 'Pogledajte gde ćete boraviti',
+    lead: 'Svetli prostori, prirodni materijali i šuma na samo par koraka.',
+    open: (name: string) => `Otvori fotografiju: ${name}`,
+    more: (count: number) =>
+      `+${count} ${pluralSr(count, 'fotografija', 'fotografije', 'fotografija')}`,
+    close: 'Zatvori galeriju',
+    prev: 'Prethodna fotografija',
+    next: 'Sledeća fotografija',
+  },
+
+  photos: {
+    living: 'Dnevna soba',
+    bedroom: 'Spavaća soba',
+    kitchen: 'Kuhinja',
+    bathroom: 'Kupatilo',
+    view: 'Pogled na planine',
+    forest: 'Šuma u blizini',
+    lounge: 'Kutak za odmor',
+  },
+
   prices: {
     eyebrow: 'Cene',
     title: 'Jasne cene, bez skrivenih troškova',

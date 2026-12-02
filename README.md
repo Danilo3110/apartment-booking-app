@@ -19,7 +19,12 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 
 - **Two languages, each with its own URL:** `/sr` and `/en`. Opening `/` redirects to the visitor's language based on the `Accept-Language` header, with Serbian for visitors from the region. Both versions are prerendered to static HTML at build time.
 - **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers are formatted per language (4,9 / 4.9).
-- **Server-first rendering:** page sections are React Server Components. Only the header (scroll state, mobile menu) is a Client Component, and it receives already translated strings as props.
+- **Server-first rendering:** page sections are React Server Components. Only the parts that react to the user are Client Components (the header with its mobile menu, the gallery grid and lightbox), and they receive already translated strings as props.
+- **Gallery with a lightbox** built on the native `<dialog>`:
+  - Esc closes it and focus returns to the photo that opened it
+  - arrow keys, buttons and swipe on touch screens switch photos
+  - the next and previous photos are preloaded, so switching is instant
+  - the page behind it doesn't scroll
 - **Seasonal prices that stay static:** the card for the current season is highlighted. The season is calculated in a cached function (`'use cache'` with `cacheLife('days')`), so the page is still prerendered and Next.js regenerates it in the background at most once a day.
 - **Optimized media:** the hero photo is served through `next/image` in responsive sizes and loaded eagerly as the largest element on the page. Fonts are self-hosted with `next/font`, including the `latin-ext` subset for Serbian letters.
 - **Responsive and accessible:**
@@ -34,7 +39,8 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] Language routing (`/sr`, `/en`) with typed dictionaries
 - [x] Header with mobile menu and language switch, hero section
 - [x] About section with amenities, seasonal prices with the current season highlighted
-- [ ] Gallery with lightbox, reviews, location and footer sections
+- [x] Photo gallery with a lightbox
+- [ ] Reviews, location and footer sections
 - [ ] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
 - [ ] Admin panel with sign-in (Auth.js): inquiry list, statuses (new / answered / confirmed), basic stats
 - [ ] SEO: Open Graph, `hreflang` alternates, sitemap, schema.org `LodgingBusiness`
@@ -86,7 +92,7 @@ const en: Dictionary = {
 };
 ```
 
-Dictionaries are only read in Server Components, so they never end up in the browser bundle. Client Components get just the strings they need.
+Dictionaries are only read in Server Components, so they never end up in the browser bundle. Client Components get just the strings they need. Texts that are functions, like `gallery.open(name)`, are called on the server first, because functions can't be passed as props from a Server Component to a Client Component.
 
 ### Current season on a static page
 
@@ -133,8 +139,9 @@ src/
       page.tsx         home page: loads the dictionary, metadata, page sections
     globals.css        Tailwind import and theme tokens (colors, fonts, spacing, shadows)
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
-  components/          page sections (Hero, About, Prices) and shared pieces (Header,
-                       SectionHead, ButtonLink, LanguageSwitch, Logo)
+  components/          page sections (Hero, About, Gallery, Prices), client parts
+                       (Header, GalleryGrid, Lightbox) and shared pieces (SectionHead,
+                       ButtonLink, LanguageSwitch, Logo)
   data/apartment.ts    content that doesn't depend on the language: photos, amenities,
                        seasons and prices, rating
   i18n/
