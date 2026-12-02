@@ -1,9 +1,15 @@
 import { Trees } from 'lucide-react';
 
-export default function Logo({ onClick }: { onClick?: () => void }) {
+type Props = {
+  href?: string;
+  label?: string;
+  onClick?: () => void;
+};
+
+export default function Logo({ href = '#top', label = 'Apartman Breza', onClick }: Props) {
   return (
     <a
-      href="#top"
+      href={href}
       onClick={onClick}
       className="inline-flex items-center gap-2 font-display text-lg font-semibold tracking-tight whitespace-nowrap sm:gap-2.5 sm:text-xl"
     >
@@ -13,7 +19,7 @@ export default function Logo({ onClick }: { onClick?: () => void }) {
       >
         <Trees size={20} />
       </span>
-      Apartman Breza
+      {label}
     </a>
   );
 }

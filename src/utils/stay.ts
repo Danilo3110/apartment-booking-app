@@ -12,6 +12,11 @@ export function parseDate(value: string) {
   return date.toISOString().startsWith(value) ? date : null;
 }
 
+/** A date stored as UTC midnight (Prisma @db.Date) -> 'YYYY-MM-DD'. */
+export function toIsoDate(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
 /** Today in the local time zone as 'YYYY-MM-DD'. */
 export function todayIso() {
   const now = new Date();

@@ -11,11 +11,13 @@ A full-stack Next.js app for a small holiday rental on Zlatibor, Serbia. Visitor
 
 It brings my two earlier front-end demos, a [landing page](https://github.com/Danilo3110/apartment-landing-demo) and an [admin dashboard](https://github.com/Danilo3110/rental-admin-dashboard), together into one product with a real backend.
 
-> **Status:** in active development. The public website is complete, and inquiries are saved to PostgreSQL. The admin panel comes next (see the [roadmap](#roadmap)).
+> **Status:** in active development. The website, the inquiry form and the admin panel work. SEO, tests and deployment come next (see the [roadmap](#roadmap)).
 
 ![Desktop screenshot](docs/screenshot-desktop.jpg)
 
 <p align="center"><img src="docs/screenshot-mobile.jpg" alt="Mobile screenshot" width="300"></p>
+
+![Admin panel with inquiry stats and the inquiry list](docs/screenshot-admin.jpg)
 
 ## Features
 
@@ -26,6 +28,12 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
   - picking an arrival date fills in the earliest possible departure
   - accessible errors (`aria-invalid`, `aria-describedby`), and focus moves to the first field that needs fixing
   - typed values are kept if sending fails, and a hidden honeypot field filters out spam bots
+- **Admin panel for the owner** at `/admin`:
+  - sign-in with email and password through Better Auth; there's no public sign-up, the owner's account is created by a seed script
+  - counts per status and the confirmed revenue at the top, inquiries filterable by status
+  - a details page with the stay, the price per season, the guest's message and a "Reply by email" link with the subject already filled in
+  - status changes (new, answered, confirmed) saved with a Server Action
+  - a table on larger screens and one card per inquiry on phones
 - **Two languages, each with its own URL:** `/sr` and `/en`. Opening `/` redirects to the visitor's language based on the `Accept-Language` header, with Serbian for visitors from the region. Both versions are prerendered to static HTML at build time.
 - **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers and dates are formatted per language (4,9 / 4.9).
 - **Server-first rendering:** page sections are React Server Components. Only the parts that react to the user are Client Components (the header with its mobile menu, the gallery, the inquiry form), and they receive already translated texts as props.
@@ -53,7 +61,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] Photo gallery with a lightbox
 - [x] Guest reviews, location with a map, footer
 - [x] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
-- [ ] Admin panel with sign-in (Auth.js): inquiry list, statuses (new / answered / confirmed), basic stats
+- [x] Admin panel with sign-in (Better Auth): inquiry list, statuses (new / answered / confirmed), basic stats
 - [ ] SEO: Open Graph, `hreflang` alternates, sitemap, schema.org `LodgingBusiness`
 - [ ] Tests (Vitest) and deployment to Vercel
 
@@ -64,9 +72,10 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 | Framework | Next.js 16 (App Router, Server Actions, Cache Components, Turbopack)         |
 | UI        | React 19, Tailwind CSS 4, lucide-react                                       |
 | Data      | PostgreSQL, Prisma 7 with the `pg` driver adapter, Zod 4                     |
+| Auth      | Better Auth (email and password, sessions stored in PostgreSQL)              |
 | Language  | TypeScript in strict mode                                                    |
 | Tooling   | ESLint (Next.js core web vitals rules), Prettier with Tailwind class sorting |
-| Planned   | Auth.js, Vitest, Vercel                                                      |
+| Planned   | Vitest, Vercel                                                               |
 
 ## How it works
 
@@ -93,6 +102,18 @@ browser   "Thank you, Petar!" or an error message, with the typed values kept
 ```
 
 `sendInquiry` in `src/lib/actions.ts` is a Server Action: a function marked `'use server'` that the form calls like a normal function. Next.js turns that call into a POST request, so the project needs no separate API route. The form uses `useActionState` to get back what the action returned and to show a "Sending..." state while it runs.
+
+### Admin access
+
+```
+GET /admin/...   proxy.ts           no session cookie         ->  redirect to /admin/login
+                 page               requireAdmin() in lib/admin.ts checks the session in the database
+POST (action)    updateInquiryStatus also calls requireAdmin(), Server Actions are public POST endpoints
+```
+
+The proxy only checks that a session cookie exists, which is fast but can't tell if the session is still valid. The real check is `requireAdmin()`, which every data function in `src/lib/admin.ts` and every admin Server Action calls first. It's wrapped in React's `cache()`, so a page that loads several things still looks the session up once.
+
+With Cache Components on, anything read per request (the session cookie, the database) has to be inside a `<Suspense>` boundary. The admin pages get it from `loading.tsx`, so the header and a loading skeleton are prerendered and the data streams in.
 
 ### Translations
 
@@ -141,13 +162,14 @@ Requires Node.js 24 or newer (see `engines` in `package.json`).
 
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env # then fill in BETTER_AUTH_SECRET (npx auth secret) and ADMIN_PASSWORD
 npm run db:start     # local Postgres, no install or password needed
 npm run db:migrate   # creates the tables
-npm run dev          # http://127.0.0.1:5184
+npm run db:seed      # creates the admin account and 10 demo inquiries
+npm run dev          # http://127.0.0.1:5184, admin at /admin
 ```
 
-`db:start` runs Prisma's local Postgres (`prisma dev`) in the background. To use your own PostgreSQL instead, put its connection string in `DATABASE_URL` in `.env` and skip that step.
+`db:start` runs Prisma's local Postgres (`prisma dev`) in the background. To use your own PostgreSQL instead, put its connection string in `DATABASE_URL` in `.env`, leave `SHADOW_DATABASE_URL` empty and skip that step.
 
 On Windows you can also double-click `start.cmd`, which installs the dependencies on first run and opens the browser.
 
@@ -158,6 +180,7 @@ On Windows you can also double-click `start.cmd`, which installs the dependencie
 | `npm run start`      | Serves the production build on http://127.0.0.1:5185 |
 | `npm run db:start`   | Starts the local Postgres server in the background   |
 | `npm run db:migrate` | Applies database migrations                          |
+| `npm run db:seed`    | Creates the admin account and demo inquiries         |
 | `npm run db:studio`  | Opens Prisma Studio to browse saved inquiries        |
 | `npm run lint`       | ESLint                                               |
 | `npm run typecheck`  | TypeScript check without emitting files              |
@@ -167,18 +190,25 @@ On Windows you can also double-click `start.cmd`, which installs the dependencie
 
 ```
 prisma/
-  schema.prisma        Inquiry model and its status enum
+  schema.prisma        Inquiry model and the Better Auth tables (user, session, account)
   migrations/          SQL migrations, applied with npm run db:migrate
+  seed.ts              admin account from .env and demo inquiries
 src/
   app/
     [lang]/
       layout.tsx       root layout: <html lang>, fonts, one static build per language
       page.tsx         home page: loads the dictionary, metadata, page sections
+    admin/
+      layout.tsx       second root layout, English only, not indexed by search engines
+      login/           sign-in page
+      (dashboard)/     header with sign-out, inquiry list, inquiry details, loading states
+    api/auth/          Better Auth endpoints
     globals.css        Tailwind import and theme tokens (colors, fonts, spacing, shadows)
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
   components/          page sections (Hero, About, Gallery, Prices, Reviews, Location,
                        Contact, Footer), client parts (Header, GalleryGrid, Lightbox,
                        InquiryForm) and shared pieces (SectionHead, ButtonLink, Stars...)
+    admin/             sign-in form, status badge, submit button, shared admin styles
   data/apartment.ts    content that doesn't depend on the language: photos, amenities,
                        seasons and prices, reviews, nearby places, contact, map links
   i18n/
@@ -188,12 +218,15 @@ src/
   lib/
     actions.ts         sendInquiry Server Action
     inquiry.ts         Zod schema and validation, shared by the form and the action
+    auth.ts            Better Auth config: email and password, sign-up turned off
+    admin.ts           requireAdmin() and the data the admin pages read
+    admin-actions.ts   sign in, sign out, change an inquiry's status
     db.ts              Prisma client with the pg adapter
   utils/
     stay.ts            dates, nights, seasons and the price estimate
     date.ts            today's season and the current year (cached)
     format.ts          plural forms, prices, ratings and dates per language
-  proxy.ts             redirects / to /sr or /en
+  proxy.ts             redirects / to /sr or /en, sends /admin to sign-in without a session
 docs/                  screenshots for this README
 ```
 

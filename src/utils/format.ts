@@ -43,6 +43,30 @@ export function formatMonthYear(lang: Locale, isoDate: string) {
   }).format(new Date(year, month - 1, 1));
 }
 
+// Admin dates. Stay dates are stored as UTC midnight, so they're shown in UTC to keep the day.
+// When an inquiry arrived is shown in the owner's time zone.
+const DAY_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Belgrade',
+});
+
+export function formatDay(date: Date) {
+  return DAY_FORMAT.format(date);
+}
+
+export function formatDateTime(date: Date) {
+  return DATE_TIME_FORMAT.format(date);
+}
+
 export function formatRating(lang: Locale, value: number) {
   return new Intl.NumberFormat(LANGUAGES[lang].intlLocale, {
     minimumFractionDigits: 1,

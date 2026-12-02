@@ -16,11 +16,13 @@
     "postinstall": "prisma generate",
     "db:start": "prisma dev --name breza --detach",
     "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
     "db:studio": "prisma studio"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "better-auth": "1.7.29",
     "lucide-react": "1.85.0",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -39,6 +41,7 @@
     "prettier-plugin-tailwindcss": "0.8.1",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }
