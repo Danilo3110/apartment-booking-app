@@ -12,23 +12,32 @@
     "start": "next start -H 127.0.0.1 -p 5185",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write src *.json *.ts *.mjs *.md"
+    "format": "prettier --write src *.json *.ts *.mjs *.md",
+    "postinstall": "prisma generate",
+    "db:start": "prisma dev --name breza --detach",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "lucide-react": "1.85.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "dotenv": "18.0.10",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3"
   }

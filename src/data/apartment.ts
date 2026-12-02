@@ -73,6 +73,7 @@ export const SEASONS: Season[] = [
 ];
 
 export const MIN_NIGHTS = 2;
+export const MAX_GUESTS = 4;
 
 export const RATING = { score: 4.9, count: 38 };
 

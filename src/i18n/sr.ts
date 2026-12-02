@@ -1,4 +1,4 @@
-import { pluralSr } from '@/utils/format';
+import { pluralSr, type PluralForms } from '@/utils/format';
 
 // Serbian (Latin script). en.ts has to match this shape, TypeScript checks it.
 const sr = {
@@ -142,6 +142,57 @@ const sr = {
     tornik: 'Ski centar Tornik',
     cave: 'Stopića pećina',
     sirogojno: 'Etno selo Sirogojno',
+  },
+
+  contact: {
+    eyebrow: 'Upit i rezervacija',
+    title: 'Pošaljite upit, javljamo se brzo',
+    lead: 'Izaberite datume i broj gostiju, a mi vam šaljemo potvrdu dostupnosti i tačnu cenu.',
+    phone: 'Telefon',
+    email: 'Email',
+    response: 'Vreme odgovora',
+    responseValue: 'obično za manje od 2 sata',
+  },
+
+  // The form is a Client Component and functions can't be passed to it, so numbers and names
+  // go into {placeholders} and word forms are plain data (see `plural` in utils/format.ts).
+  form: {
+    name: 'Ime i prezime',
+    email: 'Email',
+    phone: 'Telefon (nije obavezno)',
+    arrival: 'Dolazak',
+    departure: 'Odlazak',
+    guests: 'Broj gostiju',
+    guest: { one: 'gost', few: 'gosta', other: 'gostiju' } as PluralForms,
+    message: 'Poruka (nije obavezno)',
+    messagePlaceholder: 'Npr. dolazimo sa psom ili nam treba krevetac za bebu',
+    submit: 'Pošalji upit',
+    sending: 'Šaljem...',
+    hint: 'Upit je besplatan i ni na šta vas ne obavezuje.',
+    honeypot: 'Ne popunjavajte ovo polje',
+    errors: {
+      name: 'Unesite ime i prezime.',
+      email: 'Unesite ispravnu email adresu.',
+      phone: 'Broj telefona je predugačak.',
+      arrival: 'Izaberite datum dolaska (danas ili kasnije).',
+      departure: 'Datum odlaska mora biti posle dolaska.',
+      minNights: 'Minimalan boravak je {nights}.',
+      guests: 'Izaberite broj gostiju.',
+      message: 'Poruka je predugačka.',
+      failed: 'Slanje nije uspelo. Pokušajte ponovo ili nas pozovite telefonom.',
+    },
+    estimate: {
+      title: 'Procena cene',
+      empty: 'Izaberite datume dolaska i odlaska da vidite procenu cene.',
+      night: { one: 'noć', few: 'noći', other: 'noći' } as PluralForms,
+      total: 'Ukupno za {nights}',
+      note: 'Konačnu cenu potvrđujemo u odgovoru na upit.',
+    },
+    success: {
+      title: 'Hvala, {name}!',
+      text: 'Upit je poslat. Odgovor stiže na {email} u najkraćem roku.',
+      again: 'Pošalji novi upit',
+    },
   },
 
   footer: {

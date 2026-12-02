@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum InquiryStatus {
+  NEW
+  ANSWERED
+  CONFIRMED
+}
+
+model Inquiry {
+  id             Int           @id @default(autoincrement())
+  name           String
+  email          String
+  phone          String?
+  arrival        DateTime      @db.Date
+  departure      DateTime      @db.Date
+  guests         Int
+  message        String?
+  /// Price estimate in EUR at the time of the inquiry, the owner confirms the final one.
+  estimatedPrice Int
+  /// Language the guest used, so the reply can be in the same one.
+  language       String
+  status         InquiryStatus @default(NEW)
+  createdAt      DateTime      @default(now())
+
+  @@index([status, createdAt])
+}

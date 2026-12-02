@@ -3,7 +3,7 @@ import { MIN_NIGHTS, SEASONS } from '@/data/apartment';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/sr';
 import { formatEuro } from '@/utils/format';
-import { getCurrentSeasonId } from '@/utils/stay';
+import { getCurrentSeasonId } from '@/utils/date';
 import SectionHead from './SectionHead';
 
 type Props = {

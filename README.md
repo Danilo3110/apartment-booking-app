@@ -4,12 +4,14 @@
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?logo=postgresql&logoColor=white)
 
 A full-stack Next.js app for a small holiday rental on Zlatibor, Serbia. Visitors get a fast, bilingual (Serbian / English) website. Guests send inquiries that are stored in a database, and the owner answers and tracks them in a password-protected admin panel.
 
 It brings my two earlier front-end demos, a [landing page](https://github.com/Danilo3110/apartment-landing-demo) and an [admin dashboard](https://github.com/Danilo3110/rental-admin-dashboard), together into one product with a real backend.
 
-> **Status:** in active development. The public page is being built section by section. The database, inquiry form and admin panel come next (see the [roadmap](#roadmap)).
+> **Status:** in active development. The public website is complete, and inquiries are saved to PostgreSQL. The admin panel comes next (see the [roadmap](#roadmap)).
 
 ![Desktop screenshot](docs/screenshot-desktop.jpg)
 
@@ -17,21 +19,24 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 
 ## Features
 
+- **Inquiry form backed by a database:**
+  - submitted with a Server Action and saved to PostgreSQL through Prisma
+  - validated with one Zod schema in two places: in the browser for instant feedback, and on the server, where it can't be bypassed
+  - a live price estimate that prices each night by its season, so a stay from late June into July is split correctly; the server recalculates it before saving
+  - picking an arrival date fills in the earliest possible departure
+  - accessible errors (`aria-invalid`, `aria-describedby`), and focus moves to the first field that needs fixing
+  - typed values are kept if sending fails, and a hidden honeypot field filters out spam bots
 - **Two languages, each with its own URL:** `/sr` and `/en`. Opening `/` redirects to the visitor's language based on the `Accept-Language` header, with Serbian for visitors from the region. Both versions are prerendered to static HTML at build time.
-- **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers are formatted per language (4,9 / 4.9).
-- **Server-first rendering:** page sections are React Server Components. Only the parts that react to the user are Client Components (the header with its mobile menu, the gallery grid and lightbox), and they receive already translated strings as props.
+- **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers and dates are formatted per language (4,9 / 4.9).
+- **Server-first rendering:** page sections are React Server Components. Only the parts that react to the user are Client Components (the header with its mobile menu, the gallery, the inquiry form), and they receive already translated texts as props.
 - **Gallery with a lightbox** built on the native `<dialog>`:
   - Esc closes it and focus returns to the photo that opened it
   - arrow keys, buttons and swipe on touch screens switch photos
   - the next and previous photos are preloaded, so switching is instant
   - the page behind it doesn't scroll
 - **Today's date on a static page:** the price card for the current season is highlighted and the footer shows the current year. Both are calculated in cached functions (`'use cache'` with `cacheLife('days')`), so the page is still prerendered and Next.js regenerates it in the background at most once a day.
-- **Reviews and location:**
-  - review dates formatted per language ("oktobar 2026." / "October 2026")
-  - star ratings with a screen reader label ("Rated 4.9 out of 5")
-  - a Google Maps embed in the visitor's language, in Latin script for Serbian
-  - nearby places with walking or driving times
-- **Optimized media:** the hero photo is served through `next/image` in responsive sizes and loaded eagerly as the largest element on the page. Fonts are self-hosted with `next/font`, including the `latin-ext` subset for Serbian letters.
+- **Reviews and location:** review dates per language ("oktobar 2026." / "October 2026"), star ratings with a screen reader label, a Google Maps embed in the visitor's language (Latin script for Serbian) and nearby places with walking or driving times.
+- **Optimized media:** photos are served through `next/image` in responsive sizes. Fonts are self-hosted with `next/font`, including the `latin-ext` subset for Serbian letters.
 - **Responsive and accessible:**
   - layouts checked on widths from 320 px phones to 1920 px screens
   - skip link and labelled navigation
@@ -47,7 +52,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] About section with amenities, seasonal prices with the current season highlighted
 - [x] Photo gallery with a lightbox
 - [x] Guest reviews, location with a map, footer
-- [ ] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
+- [x] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
 - [ ] Admin panel with sign-in (Auth.js): inquiry list, statuses (new / answered / confirmed), basic stats
 - [ ] SEO: Open Graph, `hreflang` alternates, sitemap, schema.org `LodgingBusiness`
 - [ ] Tests (Vitest) and deployment to Vercel
@@ -56,11 +61,12 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 
 | Area      | Used                                                                         |
 | --------- | ---------------------------------------------------------------------------- |
-| Framework | Next.js 16 (App Router, Cache Components, Turbopack)                         |
+| Framework | Next.js 16 (App Router, Server Actions, Cache Components, Turbopack)         |
 | UI        | React 19, Tailwind CSS 4, lucide-react                                       |
+| Data      | PostgreSQL, Prisma 7 with the `pg` driver adapter, Zod 4                     |
 | Language  | TypeScript in strict mode                                                    |
 | Tooling   | ESLint (Next.js core web vitals rules), Prettier with Tailwind class sorting |
-| Planned   | PostgreSQL, Prisma, Auth.js, Zod, Vercel                                     |
+| Planned   | Auth.js, Vitest, Vercel                                                      |
 
 ## How it works
 
@@ -73,6 +79,20 @@ GET /en       app/[lang]/page.tsx              ->  static HTML, generated at bui
 ```
 
 Every page lives under the dynamic `app/[lang]` segment. The root layout sets `<html lang>` (`sr-Latn-RS` or `en-GB`), and `generateStaticParams` lists both languages, so Next.js builds each page once per language ahead of time. Unknown values of `lang` return a 404.
+
+### Sending an inquiry
+
+```
+browser   InquiryForm      validateInquiry()   errors right away, focus on the first one
+             |  submit
+server    sendInquiry()    validateInquiry()   the same Zod schema, checked again
+                           estimateStay()      price recalculated, not taken from the browser
+                           db.inquiry.create() saved with status NEW
+             |
+browser   "Thank you, Petar!" or an error message, with the typed values kept
+```
+
+`sendInquiry` in `src/lib/actions.ts` is a Server Action: a function marked `'use server'` that the form calls like a normal function. Next.js turns that call into a POST request, so the project needs no separate API route. The form uses `useActionState` to get back what the action returned and to show a "Sending..." state while it runs.
 
 ### Translations
 
@@ -98,22 +118,22 @@ const en: Dictionary = {
 };
 ```
 
-Dictionaries are only read in Server Components, so they never end up in the browser bundle. Client Components get just the strings they need. Texts that are functions, like `gallery.open(name)`, are called on the server first, because functions can't be passed as props from a Server Component to a Client Component.
+Dictionaries are only read in Server Components, so they never end up in the browser bundle. Functions can't be passed as props to a Client Component, so the texts the form needs at runtime use `{placeholders}` and plural forms stored as data (`{ one: 'noć', few: 'noći', other: 'noći' }`) instead.
 
 ### Current season on a static page
 
 The project has [Cache Components](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) enabled. With it on, reading the current time while a page is prerendered is an error unless that code either runs on every request or is cached. The season only changes a few times a year, so today's season is cached for a day:
 
 ```ts
-// src/utils/stay.ts
+// src/utils/date.ts
 export async function getCurrentSeasonId() {
   'use cache';
   cacheLife('days');
-  return seasonOf(new Date()).id;
+  return seasonForMonth(new Date().getMonth()).id;
 }
 ```
 
-The footer year (`getCurrentYear` in `src/utils/date.ts`) works the same way. The build output confirms it: `/sr` and `/en` stay static, with a revalidation time of one day.
+The footer year works the same way. The build output confirms it: `/sr` and `/en` stay static, with a revalidation time of one day.
 
 ## Getting started
 
@@ -121,23 +141,34 @@ Requires Node.js 24 or newer (see `engines` in `package.json`).
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env
+npm run db:start     # local Postgres, no install or password needed
+npm run db:migrate   # creates the tables
+npm run dev          # http://127.0.0.1:5184
 ```
 
-Then open http://127.0.0.1:5184. On Windows you can also double-click `start.cmd`, which installs the dependencies on first run and opens the browser.
+`db:start` runs Prisma's local Postgres (`prisma dev`) in the background. To use your own PostgreSQL instead, put its connection string in `DATABASE_URL` in `.env` and skip that step.
 
-| Script              | What it does                                         |
-| ------------------- | ---------------------------------------------------- |
-| `npm run dev`       | Development server on http://127.0.0.1:5184          |
-| `npm run build`     | Production build                                     |
-| `npm run start`     | Serves the production build on http://127.0.0.1:5185 |
-| `npm run lint`      | ESLint                                               |
-| `npm run typecheck` | TypeScript check without emitting files              |
-| `npm run format`    | Prettier, including Tailwind class order             |
+On Windows you can also double-click `start.cmd`, which installs the dependencies on first run and opens the browser.
+
+| Script               | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `npm run dev`        | Development server on http://127.0.0.1:5184          |
+| `npm run build`      | Production build                                     |
+| `npm run start`      | Serves the production build on http://127.0.0.1:5185 |
+| `npm run db:start`   | Starts the local Postgres server in the background   |
+| `npm run db:migrate` | Applies database migrations                          |
+| `npm run db:studio`  | Opens Prisma Studio to browse saved inquiries        |
+| `npm run lint`       | ESLint                                               |
+| `npm run typecheck`  | TypeScript check without emitting files              |
+| `npm run format`     | Prettier, including Tailwind class order             |
 
 ## Project structure
 
 ```
+prisma/
+  schema.prisma        Inquiry model and its status enum
+  migrations/          SQL migrations, applied with npm run db:migrate
 src/
   app/
     [lang]/
@@ -146,18 +177,22 @@ src/
     globals.css        Tailwind import and theme tokens (colors, fonts, spacing, shadows)
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
   components/          page sections (Hero, About, Gallery, Prices, Reviews, Location,
-                       Footer), client parts (Header, GalleryGrid, Lightbox) and shared
-                       pieces (SectionHead, ButtonLink, LanguageSwitch, Logo, Stars)
+                       Contact, Footer), client parts (Header, GalleryGrid, Lightbox,
+                       InquiryForm) and shared pieces (SectionHead, ButtonLink, Stars...)
   data/apartment.ts    content that doesn't depend on the language: photos, amenities,
                        seasons and prices, reviews, nearby places, contact, map links
   i18n/
     config.ts          supported languages and the hasLocale type guard
     sr.ts, en.ts       texts; en.ts is typed from sr.ts
     dictionaries.ts    getDictionary(lang)
+  lib/
+    actions.ts         sendInquiry Server Action
+    inquiry.ts         Zod schema and validation, shared by the form and the action
+    db.ts              Prisma client with the pg adapter
   utils/
-    format.ts          Serbian plural forms, prices, ratings and dates
-    stay.ts            season of a date, today's season (cached)
-    date.ts            current year for the footer (cached)
+    stay.ts            dates, nights, seasons and the price estimate
+    date.ts            today's season and the current year (cached)
+    format.ts          plural forms, prices, ratings and dates per language
   proxy.ts             redirects / to /sr or /en
 docs/                  screenshots for this README
 ```

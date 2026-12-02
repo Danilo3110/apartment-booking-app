@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import About from '@/components/About';
+import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import Gallery from '@/components/Gallery';
 import Header from '@/components/Header';
@@ -41,6 +42,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         <Prices lang={lang} dict={dict} />
         <Reviews lang={lang} dict={dict} />
         <Location lang={lang} dict={dict} />
+        <Contact lang={lang} dict={dict} />
       </main>
       <Footer dict={dict} />
     </>
