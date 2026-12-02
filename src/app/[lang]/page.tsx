@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import About from '@/components/About';
+import Footer from '@/components/Footer';
 import Gallery from '@/components/Gallery';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import Location from '@/components/Location';
 import Prices from '@/components/Prices';
+import Reviews from '@/components/Reviews';
 import { hasLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 
@@ -36,7 +39,10 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         <About dict={dict} />
         <Gallery dict={dict} />
         <Prices lang={lang} dict={dict} />
+        <Reviews lang={lang} dict={dict} />
+        <Location lang={lang} dict={dict} />
       </main>
+      <Footer dict={dict} />
     </>
   );
 }

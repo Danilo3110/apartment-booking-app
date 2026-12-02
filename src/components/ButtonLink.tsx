@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 
 const VARIANTS = {
   accent: 'border-transparent bg-accent text-white hover:bg-accent-dark',
+  primary: 'border-transparent bg-primary text-white hover:bg-primary-dark',
   outlineLight: 'border-white/70 text-white hover:border-white hover:bg-white/15',
 };
 

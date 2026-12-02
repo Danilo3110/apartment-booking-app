@@ -1,5 +1,20 @@
 // Apartment content that doesn't depend on the language. Texts are in src/i18n.
-import { AirVent, Car, CookingPot, PawPrint, Trees, Tv, WashingMachine, Wifi } from 'lucide-react';
+import {
+  AirVent,
+  CableCar,
+  Car,
+  CookingPot,
+  Footprints,
+  Landmark,
+  Mountain,
+  MountainSnow,
+  PawPrint,
+  Trees,
+  Tv,
+  WashingMachine,
+  Wifi,
+} from 'lucide-react';
+import type { Locale } from '@/i18n/config';
 
 // next/image makes the smaller sizes, Unsplash only has to send one large photo.
 export function photoUrl(id: string) {
@@ -60,3 +75,36 @@ export const SEASONS: Season[] = [
 export const MIN_NIGHTS = 2;
 
 export const RATING = { score: 4.9, count: 38 };
+
+// `id` is a key in dictionary.reviews.items.
+export const REVIEWS = [
+  { id: 'r1', author: 'Marija P.', date: '2026-10-12', rating: 5 },
+  { id: 'r2', author: 'Thomas K.', date: '2026-08-03', rating: 5 },
+  { id: 'r3', author: 'Ana i Luka', date: '2026-06-21', rating: 5 },
+] as const;
+
+// `id` is a key in dictionary.nearby, `mode` picks the "walk" or "drive" text.
+export const NEARBY = [
+  { id: 'center', icon: Footprints, minutes: 5, mode: 'walk' },
+  { id: 'gondola', icon: CableCar, minutes: 10, mode: 'walk' },
+  { id: 'tornik', icon: MountainSnow, minutes: 20, mode: 'drive' },
+  { id: 'cave', icon: Mountain, minutes: 25, mode: 'drive' },
+  { id: 'sirogojno', icon: Landmark, minutes: 30, mode: 'drive' },
+] as const;
+
+// Placeholder contact details for the demo.
+export const CONTACT = {
+  phone: '+381 60 000 0000',
+  phoneHref: 'tel:+381600000000',
+  email: 'kontakt@example.com',
+};
+
+const MAP_QUERY = 'Zlatibor, Srbija';
+// With plain "sr" Google Maps labels the map in Cyrillic, the rest of the site is in Latin.
+const MAP_LANGUAGES: Record<Locale, string> = { sr: 'sr-Latn', en: 'en' };
+
+export function mapEmbedUrl(lang: Locale) {
+  return `https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&z=13&hl=${MAP_LANGUAGES[lang]}&output=embed`;
+}
+
+export const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`;

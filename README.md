@@ -25,9 +25,15 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
   - arrow keys, buttons and swipe on touch screens switch photos
   - the next and previous photos are preloaded, so switching is instant
   - the page behind it doesn't scroll
-- **Seasonal prices that stay static:** the card for the current season is highlighted. The season is calculated in a cached function (`'use cache'` with `cacheLife('days')`), so the page is still prerendered and Next.js regenerates it in the background at most once a day.
+- **Today's date on a static page:** the price card for the current season is highlighted and the footer shows the current year. Both are calculated in cached functions (`'use cache'` with `cacheLife('days')`), so the page is still prerendered and Next.js regenerates it in the background at most once a day.
+- **Reviews and location:**
+  - review dates formatted per language ("oktobar 2026." / "October 2026")
+  - star ratings with a screen reader label ("Rated 4.9 out of 5")
+  - a Google Maps embed in the visitor's language, in Latin script for Serbian
+  - nearby places with walking or driving times
 - **Optimized media:** the hero photo is served through `next/image` in responsive sizes and loaded eagerly as the largest element on the page. Fonts are self-hosted with `next/font`, including the `latin-ext` subset for Serbian letters.
 - **Responsive and accessible:**
+  - layouts checked on widths from 320 px phones to 1920 px screens
   - skip link and labelled navigation
   - mobile menu with `aria-expanded` that closes on Esc and locks page scroll while open
   - visible focus styles
@@ -40,7 +46,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] Header with mobile menu and language switch, hero section
 - [x] About section with amenities, seasonal prices with the current season highlighted
 - [x] Photo gallery with a lightbox
-- [ ] Reviews, location and footer sections
+- [x] Guest reviews, location with a map, footer
 - [ ] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
 - [ ] Admin panel with sign-in (Auth.js): inquiry list, statuses (new / answered / confirmed), basic stats
 - [ ] SEO: Open Graph, `hreflang` alternates, sitemap, schema.org `LodgingBusiness`
@@ -107,7 +113,7 @@ export async function getCurrentSeasonId() {
 }
 ```
 
-The build output confirms it: `/sr` and `/en` stay static, with a revalidation time of one day.
+The footer year (`getCurrentYear` in `src/utils/date.ts`) works the same way. The build output confirms it: `/sr` and `/en` stay static, with a revalidation time of one day.
 
 ## Getting started
 
@@ -139,18 +145,19 @@ src/
       page.tsx         home page: loads the dictionary, metadata, page sections
     globals.css        Tailwind import and theme tokens (colors, fonts, spacing, shadows)
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
-  components/          page sections (Hero, About, Gallery, Prices), client parts
-                       (Header, GalleryGrid, Lightbox) and shared pieces (SectionHead,
-                       ButtonLink, LanguageSwitch, Logo)
+  components/          page sections (Hero, About, Gallery, Prices, Reviews, Location,
+                       Footer), client parts (Header, GalleryGrid, Lightbox) and shared
+                       pieces (SectionHead, ButtonLink, LanguageSwitch, Logo, Stars)
   data/apartment.ts    content that doesn't depend on the language: photos, amenities,
-                       seasons and prices, rating
+                       seasons and prices, reviews, nearby places, contact, map links
   i18n/
     config.ts          supported languages and the hasLocale type guard
     sr.ts, en.ts       texts; en.ts is typed from sr.ts
     dictionaries.ts    getDictionary(lang)
   utils/
-    format.ts          Serbian plural forms, prices and number formatting
+    format.ts          Serbian plural forms, prices, ratings and dates
     stay.ts            season of a date, today's season (cached)
+    date.ts            current year for the footer (cached)
   proxy.ts             redirects / to /sr or /en
 docs/                  screenshots for this README
 ```

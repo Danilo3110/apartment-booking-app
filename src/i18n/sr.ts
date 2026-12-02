@@ -103,6 +103,54 @@ const sr = {
     summer: { name: 'Leto', months: 'jul – avgust' },
     winter: { name: 'Zima i praznici', months: 'decembar – mart' },
   },
+
+  reviews: {
+    eyebrow: 'Utisci gostiju',
+    title: 'Gosti nam se vraćaju',
+    basedOn: (count: number) =>
+      `na osnovu ${count} ${pluralSr(count, 'recenzije', 'recenzije', 'recenzija')}`,
+    stars: (rating: string) => `Ocena ${rating} od 5`,
+    items: {
+      r1: {
+        text: 'Apartman je još lepši nego na slikama. Čisto, toplo i mirno, a centar je bukvalno na pet minuta. Vraćamo se zimi!',
+        from: 'Beograd',
+      },
+      r2: {
+        text: 'Odlična baza za planinarenje. Sjajna kuhinja, udoban krevet i domaćin koji odgovara za par minuta.',
+        from: 'Nemačka',
+      },
+      r3: {
+        text: 'Boravili smo sa psom i zaista smo bili dobrodošli. Jutro na terasi sa pogledom na šumu je najlepši deo dana.',
+        from: 'Novi Sad',
+      },
+    },
+  },
+
+  location: {
+    eyebrow: 'Lokacija',
+    title: 'Mirno, a sve je blizu',
+    lead: 'Apartman je u tihom delu Zlatibora, daleko od gužve, a opet blizu svega. Tačnu adresu i uputstvo za dolazak šaljemo uz potvrdu rezervacije.',
+    mapTitle: 'Mapa: Zlatibor',
+    openMaps: 'Otvori u Google mapama',
+    walk: (minutes: number) => `${minutes} min hoda`,
+    drive: (minutes: number) => `${minutes} min vožnje`,
+  },
+
+  nearby: {
+    center: 'Centar i jezero',
+    gondola: 'Gondola Zlatibor',
+    tornik: 'Ski centar Tornik',
+    cave: 'Stopića pećina',
+    sirogojno: 'Etno selo Sirogojno',
+  },
+
+  footer: {
+    tagline: 'Apartman za odmor na Zlatiboru, za 2–4 osobe.',
+    address: 'Zlatibor, Srbija',
+    rights: (year: number) => `© ${year} Apartman Breza`,
+    demo: 'Demo sajt: smeštaj, cene i recenzije su izmišljeni. Fotografije: Unsplash.',
+    credit: 'Dizajn i izrada: Danilo Lukić',
+  },
 };
 
 export type Dictionary = typeof sr;

@@ -20,6 +20,15 @@ export function formatEuro(lang: Locale, value: number) {
   }).format(value);
 }
 
+/** 'YYYY-MM-DD' -> "oktobar 2026." / "October 2026". */
+export function formatMonthYear(lang: Locale, isoDate: string) {
+  const [year, month] = isoDate.split('-').map(Number);
+  return new Intl.DateTimeFormat(LANGUAGES[lang].intlLocale, {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(year, month - 1, 1));
+}
+
 export function formatRating(lang: Locale, value: number) {
   return new Intl.NumberFormat(LANGUAGES[lang].intlLocale, {
     minimumFractionDigits: 1,

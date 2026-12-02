@@ -99,6 +99,53 @@ const en: Dictionary = {
     summer: { name: 'Summer', months: 'July – August' },
     winter: { name: 'Winter & holidays', months: 'December – March' },
   },
+
+  reviews: {
+    eyebrow: 'Guest reviews',
+    title: 'Our guests come back',
+    basedOn: (count) => `based on ${count} ${count === 1 ? 'review' : 'reviews'}`,
+    stars: (rating) => `Rated ${rating} out of 5`,
+    items: {
+      r1: {
+        text: 'The apartment is even nicer than in the photos. Clean, warm and quiet, and the center is really just five minutes away. We are coming back in winter!',
+        from: 'Belgrade',
+      },
+      r2: {
+        text: 'A perfect base for hiking. Great kitchen, comfortable bed and a host who replies within minutes.',
+        from: 'Germany',
+      },
+      r3: {
+        text: 'We stayed with our dog and felt truly welcome. Morning on the terrace with the forest view is the best part of the day.',
+        from: 'Novi Sad',
+      },
+    },
+  },
+
+  location: {
+    eyebrow: 'Location',
+    title: 'Quiet, yet close to everything',
+    lead: 'The apartment is in a calm part of Zlatibor, away from the crowds but close to everything. We send the exact address and directions with your booking confirmation.',
+    mapTitle: 'Map: Zlatibor',
+    openMaps: 'Open in Google Maps',
+    walk: (minutes) => `${minutes} min walk`,
+    drive: (minutes) => `${minutes} min drive`,
+  },
+
+  nearby: {
+    center: 'Center and lake',
+    gondola: 'Zlatibor gondola',
+    tornik: 'Tornik ski resort',
+    cave: 'Stopića cave',
+    sirogojno: 'Sirogojno ethno village',
+  },
+
+  footer: {
+    tagline: 'Holiday apartment in Zlatibor for 2–4 guests.',
+    address: 'Zlatibor, Serbia',
+    rights: (year) => `© ${year} Apartman Breza`,
+    demo: 'Demo website: the apartment, prices and reviews are fictional. Photos: Unsplash.',
+    credit: 'Design & development: Danilo Lukić',
+  },
 };
 
 export default en;
