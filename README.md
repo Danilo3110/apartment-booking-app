@@ -20,6 +20,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - **Two languages, each with its own URL:** `/sr` and `/en`. Opening `/` redirects to the visitor's language based on the `Accept-Language` header, with Serbian for visitors from the region. Both versions are prerendered to static HTML at build time.
 - **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers are formatted per language (4,9 / 4.9).
 - **Server-first rendering:** page sections are React Server Components. Only the header (scroll state, mobile menu) is a Client Component, and it receives already translated strings as props.
+- **Seasonal prices that stay static:** the card for the current season is highlighted. The season is calculated in a cached function (`'use cache'` with `cacheLife('days')`), so the page is still prerendered and Next.js regenerates it in the background at most once a day.
 - **Optimized media:** the hero photo is served through `next/image` in responsive sizes and loaded eagerly as the largest element on the page. Fonts are self-hosted with `next/font`, including the `latin-ext` subset for Serbian letters.
 - **Responsive and accessible:**
   - skip link and labelled navigation
@@ -32,7 +33,8 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] Project setup: Next.js App Router, TypeScript (strict), Tailwind CSS 4, ESLint, Prettier
 - [x] Language routing (`/sr`, `/en`) with typed dictionaries
 - [x] Header with mobile menu and language switch, hero section
-- [ ] About, gallery with lightbox, prices, reviews, location and footer sections
+- [x] About section with amenities, seasonal prices with the current season highlighted
+- [ ] Gallery with lightbox, reviews, location and footer sections
 - [ ] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
 - [ ] Admin panel with sign-in (Auth.js): inquiry list, statuses (new / answered / confirmed), basic stats
 - [ ] SEO: Open Graph, `hreflang` alternates, sitemap, schema.org `LodgingBusiness`
@@ -86,6 +88,21 @@ const en: Dictionary = {
 
 Dictionaries are only read in Server Components, so they never end up in the browser bundle. Client Components get just the strings they need.
 
+### Current season on a static page
+
+The project has [Cache Components](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) enabled. With it on, reading the current time while a page is prerendered is an error unless that code either runs on every request or is cached. The season only changes a few times a year, so today's season is cached for a day:
+
+```ts
+// src/utils/stay.ts
+export async function getCurrentSeasonId() {
+  'use cache';
+  cacheLife('days');
+  return seasonOf(new Date()).id;
+}
+```
+
+The build output confirms it: `/sr` and `/en` stay static, with a revalidation time of one day.
+
 ## Getting started
 
 Requires Node.js 24 or newer (see `engines` in `package.json`).
@@ -114,22 +131,26 @@ src/
     [lang]/
       layout.tsx       root layout: <html lang>, fonts, one static build per language
       page.tsx         home page: loads the dictionary, metadata, page sections
-    globals.css        Tailwind import and theme tokens (colors, fonts, shadows)
+    globals.css        Tailwind import and theme tokens (colors, fonts, spacing, shadows)
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
-  components/          Header (client), Hero, Logo, LanguageSwitch, ButtonLink
-  data/apartment.ts    content that doesn't depend on the language: photos, navigation, rating
+  components/          page sections (Hero, About, Prices) and shared pieces (Header,
+                       SectionHead, ButtonLink, LanguageSwitch, Logo)
+  data/apartment.ts    content that doesn't depend on the language: photos, amenities,
+                       seasons and prices, rating
   i18n/
     config.ts          supported languages and the hasLocale type guard
     sr.ts, en.ts       texts; en.ts is typed from sr.ts
     dictionaries.ts    getDictionary(lang)
-  utils/format.ts      Serbian plural forms, number formatting
+  utils/
+    format.ts          Serbian plural forms, prices and number formatting
+    stay.ts            season of a date, today's season (cached)
   proxy.ts             redirects / to /sr or /en
 docs/                  screenshots for this README
 ```
 
 ## Design
 
-The visual design comes from the earlier landing page and was rewritten from SCSS to Tailwind. Headings use Fraunces and body text uses Manrope. The color palette (paper, ink, muted, primary green and accent brown) is defined once as Tailwind theme tokens in `globals.css`, so components use classes like `bg-paper`, `text-muted` and `bg-accent` instead of raw color values.
+The visual design comes from the earlier landing page and was rewritten from SCSS to Tailwind. Headings use Fraunces and body text uses Manrope. The color palette (paper, ink, muted, primary green and accent brown) and the section spacing are defined once as Tailwind theme tokens in `globals.css`, so components use classes like `bg-paper`, `text-muted` and `py-section` instead of raw values.
 
 ## Notes
 

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import About from '@/components/About';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import Prices from '@/components/Prices';
 import { hasLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 
@@ -30,6 +32,8 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       <Header lang={lang} nav={dict.nav} />
       <main id="main" tabIndex={-1}>
         <Hero lang={lang} dict={dict} />
+        <About dict={dict} />
+        <Prices lang={lang} dict={dict} />
       </main>
     </>
   );

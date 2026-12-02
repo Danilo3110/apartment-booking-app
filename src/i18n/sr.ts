@@ -40,6 +40,47 @@ const sr = {
     bedroom: 'spavaća soba',
     center: 'do centra',
   },
+
+  about: {
+    eyebrow: 'O apartmanu',
+    title: 'Sve što vam treba za opušten odmor',
+    text1:
+      'Apartman Breza je u mirnom delu Zlatibora, okružen borovima, a opet na samo pet minuta hoda od centra, jezera i gondole.',
+    text2:
+      'Ima spavaću sobu sa bračnim krevetom, dnevnu sobu sa kaučem na razvlačenje, potpuno opremljenu kuhinju i terasu na kojoj jutarnja kafa ima poseban ukus.',
+  },
+
+  amenities: {
+    wifi: 'Brz Wi-Fi',
+    parking: 'Besplatan parking',
+    ac: 'Klima uređaj',
+    kitchen: 'Opremljena kuhinja',
+    tv: 'Smart TV',
+    terrace: 'Terasa sa pogledom',
+    washer: 'Veš mašina',
+    pets: 'Ljubimci dobrodošli',
+  },
+
+  prices: {
+    eyebrow: 'Cene',
+    title: 'Jasne cene, bez skrivenih troškova',
+    lead: 'Cena je za ceo apartman po noći, za do 4 osobe. Boravišna taksa i završno čišćenje su uključeni.',
+    perNight: 'po noći',
+    current: 'Trenutna sezona',
+    notes: {
+      minNights: (nights: number) =>
+        `Minimalan boravak: ${nights} ${pluralSr(nights, 'noć', 'noći', 'noći')}`,
+      checkin: 'Prijava od 14 h, odjava do 10 h',
+      included: 'Posteljina, peškiri i Wi-Fi su uključeni',
+      pets: 'Kućni ljubimci su dobrodošli uz najavu',
+    },
+  },
+
+  seasons: {
+    low: { name: 'Proleće i jesen', months: 'april – jun, septembar – novembar' },
+    summer: { name: 'Leto', months: 'jul – avgust' },
+    winter: { name: 'Zima i praznici', months: 'decembar – mart' },
+  },
 };
 
 export type Dictionary = typeof sr;

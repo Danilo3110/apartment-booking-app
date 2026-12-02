@@ -10,6 +10,16 @@ export function pluralSr(count: number, one: string, few: string, other: string)
   return other;
 }
 
+/** Whole-euro price: "45 €" in Serbian, "€45" in English. */
+export function formatEuro(lang: Locale, value: number) {
+  return new Intl.NumberFormat(LANGUAGES[lang].intlLocale, {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
 export function formatRating(lang: Locale, value: number) {
   return new Intl.NumberFormat(LANGUAGES[lang].intlLocale, {
     minimumFractionDigits: 1,
