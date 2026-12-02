@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LANGUAGES, LOCALES, hasLocale } from '@/i18n/config';
+import { SITE_URL } from '@/lib/site';
 import { fontVariables } from '../fonts';
 import '../globals.css';
+
+// Relative URLs in metadata (canonical, hreflang, Open Graph) are resolved against this.
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+};
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));

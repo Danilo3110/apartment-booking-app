@@ -6,6 +6,10 @@ const sr = {
     title: 'Apartman Breza – Zlatibor | Smeštaj za 2–4 osobe',
     description:
       'Svetao apartman sa terasom i pogledom na borovu šumu, 5 minuta hoda od centra Zlatibora. Besplatan parking, Wi-Fi i opremljena kuhinja.',
+    // For the Open Graph image.
+    imageAlt: 'Apartman Breza na Zlatiboru, smeštaj za 2–4 osobe',
+    guests: '2–4 gosta',
+    priceFrom: (price: string) => `od ${price} po noći`,
   },
 
   skip: 'Preskoči na sadržaj',

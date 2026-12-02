@@ -6,12 +6,13 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?logo=postgresql&logoColor=white)
+[![CI](https://github.com/Danilo3110/apartment-booking-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Danilo3110/apartment-booking-app/actions/workflows/ci.yml)
 
 A full-stack Next.js app for a small holiday rental on Zlatibor, Serbia. Visitors get a fast, bilingual (Serbian / English) website. Guests send inquiries that are stored in a database, and the owner answers and tracks them in a password-protected admin panel.
 
 It brings my two earlier front-end demos, a [landing page](https://github.com/Danilo3110/apartment-landing-demo) and an [admin dashboard](https://github.com/Danilo3110/rental-admin-dashboard), together into one product with a real backend.
 
-> **Status:** in active development. The website, the inquiry form and the admin panel work. SEO, tests and deployment come next (see the [roadmap](#roadmap)).
+> **Status:** in active development. The website, the inquiry form, the admin panel, SEO and tests are done. Deployment comes next (see the [roadmap](#roadmap)).
 
 ![Desktop screenshot](docs/screenshot-desktop.jpg)
 
@@ -34,6 +35,12 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
   - a details page with the stay, the price per season, the guest's message and a "Reply by email" link with the subject already filled in
   - status changes (new, answered, confirmed) saved with a Server Action
   - a table on larger screens and one card per inquiry on phones
+- **Ready for search engines and sharing:**
+  - a canonical URL and `hreflang` links for each language, plus `x-default` for everyone else
+  - Open Graph and Twitter tags with a share image generated for each language at build time (`next/og`)
+  - `sitemap.xml` with both languages, and `robots.txt` that keeps the admin and the API out of search results
+  - schema.org `LodgingBusiness` data (address, prices, check-in times, amenities). Guest ratings are left out on purpose, because Google doesn't accept a business rating itself.
+- **Tested:** 31 Vitest tests for the price calculation, the form validation, the Server Action (with a mocked database) and the proxy redirects, and GitHub Actions runs lint, type check, tests and a production build on every push
 - **Two languages, each with its own URL:** `/sr` and `/en`. Opening `/` redirects to the visitor's language based on the `Accept-Language` header, with Serbian for visitors from the region. Both versions are prerendered to static HTML at build time.
 - **Type-safe translations:** the English dictionary is typed from the Serbian one, so a missing or misspelled text fails the type check instead of showing up blank in production. Serbian plural forms use `Intl.PluralRules` ("1 recenzija, 3 recenzije, 5 recenzija"), and numbers and dates are formatted per language (4,9 / 4.9).
 - **Server-first rendering:** page sections are React Server Components. Only the parts that react to the user are Client Components (the header with its mobile menu, the gallery, the inquiry form), and they receive already translated texts as props.
@@ -62,8 +69,9 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] Guest reviews, location with a map, footer
 - [x] Inquiry form: Server Action, validation with Zod, stored in PostgreSQL through Prisma
 - [x] Admin panel with sign-in (Better Auth): inquiry list, statuses (new / answered / confirmed), basic stats
-- [ ] SEO: Open Graph, `hreflang` alternates, sitemap, schema.org `LodgingBusiness`
-- [ ] Tests (Vitest) and deployment to Vercel
+- [x] SEO: Open Graph image per language, `hreflang` alternates, sitemap, robots.txt, schema.org `LodgingBusiness`
+- [x] Tests (Vitest) and CI (GitHub Actions)
+- [ ] Deployment to Vercel with a hosted PostgreSQL database
 
 ## Tech stack
 
@@ -74,8 +82,9 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 | Data      | PostgreSQL, Prisma 7 with the `pg` driver adapter, Zod 4                     |
 | Auth      | Better Auth (email and password, sessions stored in PostgreSQL)              |
 | Language  | TypeScript in strict mode                                                    |
+| Testing   | Vitest, GitHub Actions                                                       |
 | Tooling   | ESLint (Next.js core web vitals rules), Prettier with Tailwind class sorting |
-| Planned   | Vitest, Vercel                                                               |
+| Planned   | Vercel                                                                       |
 
 ## How it works
 
@@ -173,22 +182,24 @@ npm run dev          # http://127.0.0.1:5184, admin at /admin
 
 On Windows you can also double-click `start.cmd`, which installs the dependencies on first run and opens the browser.
 
-| Script               | What it does                                         |
-| -------------------- | ---------------------------------------------------- |
-| `npm run dev`        | Development server on http://127.0.0.1:5184          |
-| `npm run build`      | Production build                                     |
-| `npm run start`      | Serves the production build on http://127.0.0.1:5185 |
-| `npm run db:start`   | Starts the local Postgres server in the background   |
-| `npm run db:migrate` | Applies database migrations                          |
-| `npm run db:seed`    | Creates the admin account and demo inquiries         |
-| `npm run db:studio`  | Opens Prisma Studio to browse saved inquiries        |
-| `npm run lint`       | ESLint                                               |
-| `npm run typecheck`  | TypeScript check without emitting files              |
-| `npm run format`     | Prettier, including Tailwind class order             |
+| Script               | What it does                                                           |
+| -------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`        | Development server on http://127.0.0.1:5184                            |
+| `npm run build`      | Production build                                                       |
+| `npm run start`      | Serves the production build on http://127.0.0.1:5185                   |
+| `npm run db:start`   | Starts the local Postgres server in the background                     |
+| `npm run db:migrate` | Applies database migrations                                            |
+| `npm run db:seed`    | Creates the admin account and demo inquiries                           |
+| `npm run db:studio`  | Opens Prisma Studio to browse saved inquiries                          |
+| `npm run lint`       | ESLint                                                                 |
+| `npm run typecheck`  | TypeScript check without emitting files                                |
+| `npm test`           | Runs the Vitest tests once (`npm run test:watch` to keep them running) |
+| `npm run format`     | Prettier, including Tailwind class order                               |
 
 ## Project structure
 
 ```
+.github/workflows/     CI: lint, type check, tests and build on every push
 prisma/
   schema.prisma        Inquiry model and the Better Auth tables (user, session, account)
   migrations/          SQL migrations, applied with npm run db:migrate
@@ -197,17 +208,21 @@ src/
   app/
     [lang]/
       layout.tsx       root layout: <html lang>, fonts, one static build per language
-      page.tsx         home page: loads the dictionary, metadata, page sections
+      page.tsx         home page: dictionary, metadata (canonical, hreflang, Open Graph), sections
+      opengraph-image.tsx   share image, generated once per language
     admin/
       layout.tsx       second root layout, English only, not indexed by search engines
       login/           sign-in page
       (dashboard)/     header with sign-out, inquiry list, inquiry details, loading states
     api/auth/          Better Auth endpoints
+    sitemap.ts         /sitemap.xml with both languages
+    robots.ts          /robots.txt, keeps /admin and /api out of search results
     globals.css        Tailwind import and theme tokens (colors, fonts, spacing, shadows)
     icon.svg           favicon, with favicon.ico as a fallback for older browsers
   components/          page sections (Hero, About, Gallery, Prices, Reviews, Location,
                        Contact, Footer), client parts (Header, GalleryGrid, Lightbox,
-                       InquiryForm) and shared pieces (SectionHead, ButtonLink, Stars...)
+                       InquiryForm), StructuredData (schema.org) and shared pieces
+                       (SectionHead, ButtonLink, Stars...)
     admin/             sign-in form, status badge, submit button, shared admin styles
   data/apartment.ts    content that doesn't depend on the language: photos, amenities,
                        seasons and prices, reviews, nearby places, contact, map links
@@ -222,11 +237,13 @@ src/
     admin.ts           requireAdmin() and the data the admin pages read
     admin-actions.ts   sign in, sign out, change an inquiry's status
     db.ts              Prisma client with the pg adapter
+    site.ts            the website's public URL (local, SITE_URL or Vercel's domain)
   utils/
     stay.ts            dates, nights, seasons and the price estimate
     date.ts            today's season and the current year (cached)
     format.ts          plural forms, prices, ratings and dates per language
   proxy.ts             redirects / to /sr or /en, sends /admin to sign-in without a session
+  **/*.test.ts         Vitest tests, next to the code they test
 docs/                  screenshots for this README
 ```
 

@@ -9,15 +9,37 @@ import Hero from '@/components/Hero';
 import Location from '@/components/Location';
 import Prices from '@/components/Prices';
 import Reviews from '@/components/Reviews';
-import { hasLocale } from '@/i18n/config';
+import StructuredData from '@/components/StructuredData';
+import { LANGUAGES, LOCALES, hasLocale, languageAlternates } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
+import { SITE_NAME } from '@/lib/site';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
   const { meta } = getDictionary(lang);
-  return { title: meta.title, description: meta.description };
+  return {
+    title: meta.title,
+    description: meta.description,
+    alternates: {
+      canonical: `/${lang}`,
+      // x-default is for visitors whose language isn't listed: / picks one from the browser.
+      languages: { ...languageAlternates(), 'x-default': '/' },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      title: meta.title,
+      description: meta.description,
+      url: `/${lang}`,
+      locale: LANGUAGES[lang].ogLocale,
+      alternateLocale: LOCALES.filter((other) => other !== lang).map(
+        (other) => LANGUAGES[other].ogLocale,
+      ),
+    },
+    twitter: { card: 'summary_large_image' },
+  };
 }
 
 export default async function HomePage({ params }: PageProps<'/[lang]'>) {
@@ -28,6 +50,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
 
   return (
     <>
+      <StructuredData lang={lang} dict={dict} />
       <a
         href="#main"
         className="sr-only z-[100] rounded-xl bg-primary px-4 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"

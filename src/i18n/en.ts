@@ -5,6 +5,9 @@ const en: Dictionary = {
     title: 'Apartman Breza – Zlatibor | Apartment for 2–4 guests',
     description:
       'Bright apartment with a terrace and a view of the pine forest, a 5-minute walk from the center of Zlatibor, Serbia. Free parking, Wi-Fi and a full kitchen.',
+    imageAlt: 'Apartman Breza in Zlatibor, an apartment for 2–4 guests',
+    guests: '2–4 guests',
+    priceFrom: (price) => `from ${price} per night`,
   },
 
   skip: 'Skip to content',
