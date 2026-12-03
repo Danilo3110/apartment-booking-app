@@ -7,12 +7,13 @@
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?logo=postgresql&logoColor=white)
 [![CI](https://github.com/Danilo3110/apartment-booking-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Danilo3110/apartment-booking-app/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-live-2ea44f?logo=vercel&logoColor=white)](https://apartman-breza.vercel.app)
 
 A full-stack Next.js app for a small holiday rental on Zlatibor, Serbia. Visitors get a fast, bilingual (Serbian / English) website. Guests send inquiries that are stored in a database, and the owner answers and tracks them in a password-protected admin panel.
 
 It brings my two earlier front-end demos, a [landing page](https://github.com/Danilo3110/apartment-landing-demo) and an [admin dashboard](https://github.com/Danilo3110/rental-admin-dashboard), together into one product with a real backend.
 
-> **Status:** in active development. The website, the inquiry form, the admin panel, SEO and tests are done. Deployment comes next (see the [roadmap](#roadmap)).
+> **Live demo:** [apartman-breza.vercel.app](https://apartman-breza.vercel.app). The inquiry form saves to a real database. The admin panel needs the owner's sign-in, so the last screenshot below shows what it looks like.
 
 ![Desktop screenshot](docs/screenshot-desktop.jpg)
 
@@ -73,7 +74,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 - [x] Admin panel with sign-in (Better Auth): inquiry list, statuses (new / answered / confirmed), basic stats
 - [x] SEO: Open Graph image per language, `hreflang` alternates, sitemap, robots.txt, schema.org `LodgingBusiness`
 - [x] Tests (Vitest) and CI (GitHub Actions)
-- [ ] Deployment to Vercel with a hosted PostgreSQL database
+- [x] Deployment to Vercel with a hosted PostgreSQL database (Prisma Postgres)
 
 ## Tech stack
 
@@ -86,7 +87,7 @@ It brings my two earlier front-end demos, a [landing page](https://github.com/Da
 | Language  | TypeScript in strict mode                                                    |
 | Testing   | Vitest, GitHub Actions                                                       |
 | Tooling   | ESLint (Next.js core web vitals rules), Prettier with Tailwind class sorting |
-| Planned   | Vercel                                                                       |
+| Hosting   | Vercel (functions in Frankfurt), Prisma Postgres in the same region          |
 
 ## How it works
 
@@ -198,6 +199,23 @@ On Windows you can also double-click `start.cmd`, which installs the dependencie
 | `npm run typecheck`  | TypeScript check without emitting files                                |
 | `npm test`           | Runs the Vitest tests once (`npm run test:watch` to keep them running) |
 | `npm run format`     | Prettier, including Tailwind class order                               |
+
+## Deployment
+
+The live site runs on Vercel with a Prisma Postgres database. To deploy your own copy:
+
+1. Import the repository on Vercel and add one environment variable, `BETTER_AUTH_SECRET` (a new random value, not the local one).
+2. Add a PostgreSQL database to the project. Prisma Postgres from the Vercel Marketplace sets `DATABASE_URL` for you; any other PostgreSQL works if you set `DATABASE_URL` yourself.
+3. Set the Functions region (Settings → Functions) to the database's region, so queries don't cross an ocean.
+4. Create the tables and the admin account from your machine, against the hosted database:
+
+```bash
+export DATABASE_URL="postgres://..."   # the hosted database, not the local one
+npx prisma migrate deploy              # applies the existing migrations, nothing else
+ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="..." npm run db:seed
+```
+
+`SITE_URL` and the Better Auth base URL don't need to be set: both fall back to Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`). After that, every push to `main` deploys automatically. A change that adds a migration needs `prisma migrate deploy` against the hosted database before it's pushed.
 
 ## Project structure
 
